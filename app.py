@@ -21,16 +21,9 @@ def login():
     conn = sqlite3.connect("users.db")
     cursor = conn.cursor()
 
-    # SQL Injection vulnerability
-    query = (
-        "SELECT * FROM users WHERE username='"
-        + username
-        + "' AND password='"
-        + hash_password(password)
-        + "'"
-    )
-
-    cursor.execute(query)
+    # Use parameterized query to prevent SQL injection
+    query = "SELECT * FROM users WHERE username=? AND password=?"
+    cursor.execute(query, (username, hash_password(password)))
     result = cursor.fetchall()
 
     return str(result)
